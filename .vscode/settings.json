@@ -1,0 +1,10 @@
+{
+    "files.associations": {
+        "iostream": "cpp",
+        "iomanip": "cpp",
+        "fstream": "cpp",
+        "cstring": "cpp",
+        "cstdio": "cpp",
+        "cstdlib": "cpp"
+    }
+}

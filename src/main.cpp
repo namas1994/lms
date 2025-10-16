@@ -1,15 +1,166 @@
 //**************************************************************
 //                HEADER FILE USED IN PROJECT
 //**************************************************************
+// Adopted to modern C++ standards and cross-platform compatibility
+// Old Turbo C++ headers - commented for modern C++ compatibility
+// #include<iostream.h>
+// #include<fstream.h>
+// #include<process.h>
+// #include<iomanip.h>
+// #include<string.h>
+// #include<conio.h>
+// #include<stdio.h>
+// #include<dos.h>
 
-#include<iostream.h>
-#include<fstream.h>
-#include<process.h>
-#include<iomanip.h>
-#include<string.h>
-#include<conio.h>
-#include<stdio.h>
-#include<dos.h>
+// Modern C++ headers
+#include<iostream>
+#include<fstream>
+#include<iomanip>
+#include<cstring>
+#include<cstdio>
+#include<cstdlib>
+
+// Platform-specific headers for getch() implementation
+#ifdef _WIN32
+    #include<conio.h>  // For _getch() and _getche() on Windows
+    #include <direct.h>
+#else
+    #include<unistd.h> // For Unix/Linux system calls
+    #include<sys/stat.h>
+    #include<sys/types.h>
+#endif
+
+using namespace std;
+
+const string BOOK_FILE = "data/book.dat";
+const string STUDENT_FILE = "data/student.dat";
+const string TEMP_FILE = "data/temp.dat";
+
+// Function to initialize data directory and files
+void initializeDataDirectory() {
+    #ifdef _WIN32
+        _mkdir("data");
+    #else
+        mkdir("data", 0777);
+    #endif
+    
+    // Create files if they don't exist
+    std::ofstream bookFile(BOOK_FILE, std::ios::app);
+    bookFile.close();
+    
+    std::ofstream studentFile(STUDENT_FILE, std::ios::app);
+    studentFile.close();
+}
+
+
+// const string BOOK_FILE = "data/book.dat";
+// const string student_FILE = "data/student.dat";
+
+//**************************************************************
+//       PLATFORM-SPECIFIC FUNCTION STUBS FOR MODERN C++
+//**************************************************************
+// These functions replace Turbo C++ specific functions
+// In a real implementation, you might want to use:
+// - ncurses library for screen manipulation
+// - platform-specific APIs for colors and positioning
+
+void clrscr() {
+    // Clear screen - Turbo C++ specific function
+    // Modern alternative: system("clear") on Unix/Linux/Mac or system("cls") on Windows
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
+}
+
+void gotoxy(int x, int y) {
+    // Move cursor to position (x,y) - Turbo C++ specific
+    // Modern alternative: use ANSI escape sequences or ncurses
+    cout << "\033[" << y << ";" << x << "H";
+}
+
+void delay(int milliseconds) {
+    // Delay function - Turbo C++ specific
+    // Modern alternative: use chrono and this_thread::sleep_for
+    #ifdef _WIN32
+        // Windows Sleep takes milliseconds
+        // system("timeout /t 1 /nobreak >nul");
+    #else
+        // Unix sleep takes seconds, usleep takes microseconds
+        // usleep(milliseconds * 1000);
+    #endif
+    // For compatibility, we'll just do a simple loop
+    for(int i = 0; i < milliseconds * 1000; i++) {
+        // Simple delay loop
+    }
+}
+
+char getch() {
+    // Get character without echo - Turbo C++ specific
+    // Modern alternative: platform-specific implementations
+    // This implementation waits for any key press without requiring Enter
+    #ifdef _WIN32
+        // Windows implementation
+        return _getch();
+    #else
+        // Unix/Linux/Mac implementation
+        system("stty raw -echo");
+        char ch = getchar();
+        system("stty cooked echo");
+        return ch;
+    #endif
+}
+
+char getche() {
+    // Get character with echo - Turbo C++ specific
+    // This implementation waits for any key press and echoes it
+    #ifdef _WIN32
+        // Windows implementation
+        return _getche();
+    #else
+        // Unix/Linux/Mac implementation
+        system("stty raw");
+        char ch = getchar();
+        system("stty cooked");
+        cout << ch; // Echo the character
+        return ch;
+    #endif
+}
+
+void textcolor(int color) {
+    // Set text color - Turbo C++ specific
+    // Modern alternative: ANSI color codes or platform-specific APIs
+    // This is a stub implementation
+}
+
+void textbackground(int color) {
+    // Set background color - Turbo C++ specific
+    // Modern alternative: ANSI color codes or platform-specific APIs
+    // This is a stub implementation
+}
+
+// Color constants for compatibility
+#define WHITE 7
+#define BLACK 0
+
+//**************************************************************
+//              UTILITY FUNCTION FOR STRING COMPARISON
+//**************************************************************
+// strcmpi is not standard - providing cross-platform alternative
+int strcmpi(const char* str1, const char* str2) {
+    // Case-insensitive string comparison
+    while (*str1 && *str2) {
+        char c1 = (*str1 >= 'a' && *str1 <= 'z') ? *str1 - 32 : *str1;
+        char c2 = (*str2 >= 'a' && *str2 <= 'z') ? *str2 - 32 : *str2;
+        if (c1 != c2) return (c1 - c2);
+        str1++;
+        str2++;
+    }
+    char c1 = (*str1 >= 'a' && *str1 <= 'z') ? *str1 - 32 : *str1;
+    char c2 = (*str2 >= 'a' && *str2 <= 'z') ? *str2 - 32 : *str2;
+    return (c1 - c2);
+}
 
 
 //*************************************************************
@@ -38,22 +189,28 @@ class book
 		cout<<"\n\t\t  >>NEW BOOK ENTRY<< "<<endl;
 		uline();
 		cout<<"\n\n\t Enter The Book Number      :\t";
-		gets(bno);
+		// gets(bno); // Deprecated in modern C++, unsafe
+		cin.getline(bno, sizeof(bno));
 		cout<<"\n\t Enter The Name of The Book :\t";
-		gets(bname);
+		// gets(bname); // Deprecated in modern C++, unsafe
+		cin.getline(bname, sizeof(bname));
 		cout<<"\n\t Enter The Author's Name    :\t";
-		gets(aname);
+		// gets(aname); // Deprecated in modern C++, unsafe
+		cin.getline(aname, sizeof(aname));
 		cout<<"\n\n\t -> Book Created";
 	}
 
 	void show_book()
 	{
 		cout<<"\n\t Book Number   :\t";
-		puts(bno);
+		// puts(bno); // C function, using cout instead
+		cout << bno << endl;
 		cout<<"\n\t Book Name     :\t";
-		puts(bname);
+		// puts(bname); // C function, using cout instead
+		cout << bname << endl;
 		cout<<"\n\t Author Name   :\t";
-		puts(aname);
+		// puts(aname); // C function, using cout instead
+		cout << aname << endl;
 		uline();
 	}
 
@@ -63,9 +220,11 @@ class book
 		cout<<"\n\t Book Number                  :\t";
 		cout<<bno;
 		cout<<"\n\t Modify Book Name             :\t";
-		gets(bname);
+		// gets(bname); // Deprecated in modern C++, unsafe
+		cin.getline(bname, sizeof(bname));
 		cout<<"\n\t Modify Author's Name of Book :\t";
-		gets(aname);
+		// gets(aname); // Deprecated in modern C++, unsafe
+		cin.getline(aname, sizeof(aname));
 		uline();
 	}
 
@@ -97,20 +256,24 @@ class student
 		cout<<"\n\t\t >>NEW STUDENT ENTRY<<"<<endl;
 		uline();
 		cout<<"\n\n Enter The Roll Number         :\t";
-		gets(rollno);
+		// gets(rollno); // Deprecated in modern C++, unsafe
+		cin.getline(rollno, sizeof(rollno));
 		cout<<"\n Enter The Name of The Student :\t";
-		gets(name);
+		// gets(name); // Deprecated in modern C++, unsafe
+		cin.getline(name, sizeof(name));
 		token=0;
-		stbno[0]='/0';
+		stbno[0]='\0'; // Fixed: was '/0', should be '\0' for null terminator
 		cout<<"\n\n Student Record Created....."<<endl;
 	}
 
 	void show_student()
 	{
 		cout<<"\n\t  Roll Number           :\t";
-		puts(rollno);
+		// puts(rollno); // C function, using cout instead
+		cout << rollno << endl;
 		cout<<"\n\t  Student Name          :\t";
-		puts(name);
+		// puts(name); // C function, using cout instead
+		cout << name << endl;
 		cout<<"\n\t  Number of Book issued :\t";
 		cout<<token<<endl;
 		if(token==1)
@@ -122,9 +285,11 @@ class student
 	{
 		uline();
 		cout<<"\n\tRoll Number         :\t";
-		gets(rollno);
+		// gets(rollno); // Deprecated in modern C++, unsafe
+		cin.getline(rollno, sizeof(rollno));
 		cout<<"\n\tModify Student Name :\t";
-		gets(name);
+		// gets(name); // Deprecated in modern C++, unsafe
+		cin.getline(name, sizeof(name));
 		uline();
 	}
 
@@ -194,7 +359,7 @@ void write_book()
 {
 	colour();
 	char ch;
-	fp.open("book.dat",ios::out|ios::app);
+	fp.open(BOOK_FILE,ios::out|ios::app);
 	do
 	{
 		clrscr();
@@ -211,7 +376,7 @@ void write_student()
 {
 	colour();
 	char ch;
-	fp.open("student.dat",ios::out|ios::app);
+	fp.open(STUDENT_FILE,ios::out|ios::app);
 	do
 	{
 		st.create_student();
@@ -237,7 +402,7 @@ void display_spb(char n[])
 	uline();
 	cout<<"\n";
 	int flag=0;
-	fp.open("book.dat",ios::in);
+	fp.open(BOOK_FILE,ios::in);
 	while(fp.read((char*)&bk,sizeof(book)))
 	{
 		if(strcmpi(bk.retbno(),n)==0)
@@ -250,6 +415,7 @@ void display_spb(char n[])
 	fp.close();
 	if(flag==0)
 		cout<<"\n\n  Book does not exist";
+	cout<<"\n\n Press any key to continue...";
 	getch();
 }
 
@@ -260,7 +426,7 @@ void display_sps(char n[])
 	uline();
 	cout<<"\n";
 	int flag=0;
-	fp.open("student.dat",ios::in);
+	fp.open(STUDENT_FILE,ios::in);
 	while(fp.read((char*)&st,sizeof(student)))
 	{
 		if((strcmpi(st.retrollno(),n)==0))
@@ -273,6 +439,7 @@ void display_sps(char n[])
 	fp.close();
 	if(flag==0)
 		cout<<"\n\n  Student does not exist";
+	cout<<"\n\n Press any key to continue...";
 	getch();
 }
 //**************************************************************
@@ -289,7 +456,7 @@ void modify_book()
 	uline();
 	cout<<"\n\n\tEnter The Book Number of The book :\t";
 	cin>>n;
-	fp.open("book.dat",ios::in|ios::out);
+	fp.open(BOOK_FILE,ios::in|ios::out);
 	while(fp.read((char*)&bk,sizeof(book)) && found==0)
 	{
 		if(strcmpi(bk.retbno(),n)==0)
@@ -298,7 +465,7 @@ void modify_book()
 			cout<<"\n  Enter The New Details of Book"<<endl;
 			cout<<"  ----- --- --- ------- -- ----"<<endl;
 			bk.modify_book();
-			int pos=-1*sizeof(bk);
+			int pos = -1 * static_cast<int>(sizeof(bk)); // Fixed warning with explicit cast
 			fp.seekp(pos,ios::cur);
 			fp.write((char*)&bk,sizeof(book));
 			cout<<"\n\n\t Record Updated";
@@ -322,7 +489,7 @@ void modify_student()
 	uline();
 	cout<<"\n\n\tEnter The Roll Number of The student :\t";
 	cin>>n;
-	fp.open("student.dat",ios::in|ios::out);
+	fp.open(STUDENT_FILE,ios::in|ios::out);
 	while(fp.read((char*)&st,sizeof(student)) && found==0)
 	{
 		if(strcmpi(st.retrollno(),n)==0)
@@ -331,7 +498,7 @@ void modify_student()
 			cout<<"\n  Enter The New Details of Student"<<endl;
 			cout<<"  ----- --- --- ------- -- -------"<<endl;
 			st.modify_student();
-			int pos=-1*sizeof(st);
+			int pos = -1 * static_cast<int>(sizeof(st)); // Fixed warning with explicit cast
 			fp.seekp(pos,ios::cur);
 			fp.write((char*)&st,sizeof(student));
 			cout<<"\n\n\t Record Updated";
@@ -358,9 +525,9 @@ void delete_student()
 	uline();
 	cout<<"\n\n  Enter The Roll Number of the Student You Want To Delete :\t";
 	cin>>n;
-	fp.open("student.dat",ios::in|ios::out);
+	fp.open(STUDENT_FILE,ios::in|ios::out);
 	fstream fp2;
-	fp2.open("Temp.dat",ios::out);
+	fp2.open(TEMP_FILE,ios::out);
 	fp.seekg(0,ios::beg);
 	while(fp.read((char*)&st,sizeof(student)))
 	{
@@ -372,8 +539,8 @@ void delete_student()
 
 	fp2.close();
 	fp.close();
-	remove("student.dat");
-	rename("Temp.dat","student.dat");
+	remove(STUDENT_FILE.c_str());
+	rename(TEMP_FILE.c_str(), STUDENT_FILE.c_str());
 	if(flag==1)
 		cout<<"\n\n\tRecord Deleted ..";
 	else
@@ -390,9 +557,9 @@ void delete_book()
 	cout<<"\n\n\t\t >>DELETE BOOK <<"<<endl;
 	cout<<"\n\n  Enter The Book Number of the Book You Want To Delete :\t";
 	cin>>n;
-	fp.open("book.dat",ios::in|ios::out);
+	fp.open(BOOK_FILE,ios::in|ios::out);
 	fstream fp2;
-	fp2.open("Temp.dat",ios::out);
+	fp2.open(TEMP_FILE,ios::out);
 	fp.seekg(0,ios::beg);
 	while(fp.read((char*)&bk,sizeof(book)))
 	{
@@ -404,8 +571,8 @@ void delete_book()
 
 	fp2.close();
 	fp.close();
-	remove("book.dat");
-	rename("Temp.dat","book.dat");
+	remove(BOOK_FILE.c_str());
+	rename(TEMP_FILE.c_str(), BOOK_FILE.c_str());
 	cout<<"\n\n\t Record Deleted ..";
 	getch();
 }
@@ -418,7 +585,7 @@ void display_alls()
 {
 	colour();
 	clrscr();
-	fp.open("student.dat",ios::in);
+	fp.open(STUDENT_FILE,ios::in);
 	if(!fp)
 	{
 		gotoxy(25,12);
@@ -441,6 +608,7 @@ void display_alls()
 	}
 
 	fp.close();
+	cout<<"\n\n Press any key to continue...\n";
 	getch();
 }
 
@@ -453,7 +621,7 @@ void display_allb()
 {
 	colour();
 	clrscr();
-	fp.open("book.dat",ios::in);
+	fp.open(BOOK_FILE,ios::in);
 	if(!fp)
 	{       gotoxy(25,12);
 		cout<<"ERROR!!! FILE COULD NOT BE OPEN ";
@@ -474,6 +642,7 @@ void display_allb()
 		bk.report();
 	}
 	fp.close();
+	cout<<"\n\n Press any key to continue...";
 	getch();
 }
 
@@ -492,8 +661,8 @@ void book_issue()
 	uline();
 	cout<<"\n\n\tEnter The Student's Roll Number :\t";
 	cin>>sn;
-	fp.open("student.dat",ios::in|ios::out);
-	fp1.open("book.dat",ios::in|ios::out);
+	fp.open(STUDENT_FILE,ios::in|ios::out);
+	fp1.open(BOOK_FILE,ios::in|ios::out);
 	while(fp.read((char*)&st,sizeof(student)) && found==0)
 	{
 		if(strcmpi(st.retrollno(),sn)==0)
@@ -511,7 +680,7 @@ void book_issue()
 					flag=1;
 					st.addtoken();
 					st.getstbno(bk.retbno());
-					int pos=-1*sizeof(st);
+					int pos = -1 * static_cast<int>(sizeof(st)); // Fixed warning with explicit cast
 					fp.seekp(pos,ios::cur);
 					fp.write((char*)&st,sizeof(student));
 					cout<<"\n\n\t Book issued successfully"<<endl;
@@ -531,7 +700,13 @@ cout<<"  Write the current date in backside of your book and";
 		}
 	}
 	if(found==0)
+	{
 		cout<<"  -> Student record not exist";
+		getch();
+		fp.close();
+		fp1.close();
+		return; // Return to main menu after showing message
+	}
 	getch();
 	fp.close();
 	fp1.close();
@@ -554,8 +729,8 @@ void book_deposit()
     uline();
     cout<<"\n\n\tEnter The Student's roll number :\t";
     cin>>sn;
-    fp.open("student.dat",ios::in|ios::out);
-    fp1.open("book.dat",ios::in|ios::out);
+    fp.open(STUDENT_FILE,ios::in|ios::out);
+    fp1.open(BOOK_FILE,ios::in|ios::out);
     while(fp.read((char*)&st,sizeof(student)) && found==0)
        {
 	    if(strcmpi(st.retrollno(),sn)==0)
@@ -578,7 +753,7 @@ void book_deposit()
 				   cout<<"\n\t-> You Have To Pay Rs."<<fine;
 				}
 					st.resettoken();
-					int pos=-1*sizeof(st);
+					int pos = -1 * static_cast<int>(sizeof(st)); // Fixed warning with explicit cast
 					fp.seekp(pos,ios::cur);
 					fp.write((char*)&st,sizeof(student));
 					cout<<"\n\n\t-> Book deposited successfully";
@@ -592,10 +767,11 @@ void book_deposit()
 	    }
 	}
       if(found==0)
-	cout<<"\n\t-> Student record not exist";
-	getch();
-  fp.close();
-  fp1.close();
+		cout<<"\n\t-> Student record not exist";
+		getch();
+		fp.close();
+		fp1.close();
+		return; // Return to main menu after showing message
 }
 
 
@@ -611,14 +787,16 @@ void load()
   clrscr();
   delay(500);
   gotoxy(27,13);
-  puts("LOADING");
+  // puts("LOADING"); // C function, using cout instead
+  cout << "LOADING" << endl;
   delay(1000);
   for(int i=0;i<11;i++)
   {
 	colour();
 	clrscr();
 	gotoxy(27,13);
-	puts("LOADING");
+	// puts("LOADING"); // C function, using cout instead
+	cout << "LOADING" << endl;
 	gotoxy(27,15);
 	for(int j=0;j<i;j++)
 	cout<<"ÛÛ";
@@ -644,13 +822,14 @@ void border()
 {
   clrscr();
   colour();
-  for(int x=0;x<78;x++)
+  int x, y; // Declared variables at the beginning for modern C++
+  for(x=0;x<78;x++)
   {
 	gotoxy(x,0);
 	cout<<" ";
 	delay(8);
   }
-  for(int y=0;y<24;y++)
+  for(y=0;y<24;y++)
   {
 	gotoxy(0,y);
 	cout<<" \n";
@@ -723,12 +902,12 @@ void format()
   cin>>ch4;
   switch(ch4)
   {    case 1:  clrscr();
-		fp2.open("book.dat",ios::out);
+		fp2.open(BOOK_FILE,ios::out);
 		fp2<<0;
 		fp2.close();
 		break;
        case 2:  clrscr();
-		fp3.open("student.dat",ios::out);
+		fp3.open(STUDENT_FILE,ios::out);
 		fp3<<0;
 		fp3.close();
 		break;
@@ -892,6 +1071,7 @@ void admin_menu()
 	     break;
     case 2 : clrscr();
 	     book_record();
+	     break; // Added missing break statement
     case 3 : clrscr();
 	     password();
 	     break;
@@ -910,8 +1090,9 @@ void admin_menu()
 //    	      THE MAIN FUNCTION OF PROGRAM
 //**************************************************************
 
-void main()
+int main() // Changed from void main() to int main() for modern C++
 {
+  initializeDataDirectory();
   char ch;
   intro();
   do
@@ -941,6 +1122,8 @@ void main()
 		default :cout<<"\a";
 	}
   }while(ch!=4);
+  
+  return 0; // Added return statement for int main()
 }
 
 

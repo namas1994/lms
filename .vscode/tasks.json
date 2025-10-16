@@ -4,26 +4,17 @@
     {
       "label": "Build LMS",
       "type": "shell",
-      "command": "g++ src/main.cpp -o build/main",
+      "command": "g++ src/main.cpp -o build/main.out",
       "group": {
         "kind": "build",
-        "isDefault": true
       },
-      "problemMatcher": []
     },
     {
       "label": "Run LMS",
       "type": "shell",
-      "command": "./build/main",
+      "command": "./build/main.out",
       "group": {
         "kind": "test",
-        "isDefault": true
-      },
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
       }
     }
   ]
